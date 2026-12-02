@@ -1,0 +1,23 @@
+---
+# Opt-in (tag: claude-proxy). Runs the API-capture mitmproxy as a launchd agent so it is always
+# up, whoever launches Claude Code. One-time manual step afterwards: set
+# ANTHROPIC_BASE_URL in ~/.claude/settings.local.json (see README, "Claude API capture").
+- name: Create claude proxy log directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.local/share/claude-proxy"
+    state: directory
+    mode: "0700"
+
+- name: Render claude proxy launchd plist
+  ansible.builtin.template:
+    src: "{{ dotfiles_dir }}/claude/uk.me.michaelbarton.claude-proxy.plist.j2"
+    dest: "{{ ansible_facts['user_dir'] }}/Library/LaunchAgents/uk.me.michaelbarton.claude-proxy.plist"
+    mode: "0644"
+  register: claude_proxy_plist
+
+- name: Reload claude proxy launch agent
+  ansible.builtin.shell: |
+    launchctl bootout gui/{{ ansible_facts['user_uid'] }}/uk.me.michaelbarton.claude-proxy 2>/dev/null || true
+    launchctl bootstrap gui/{{ ansible_facts['user_uid'] }} "{{ ansible_facts['user_dir'] }}/Library/LaunchAgents/uk.me.michaelbarton.claude-proxy.plist"
+  when: claude_proxy_plist.changed
+  changed_when: true
