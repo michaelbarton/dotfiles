@@ -8,7 +8,7 @@
 #
 # To run only specific tags:
 #   uv run ansible-playbook -i ~/.dotfiles/ansible/inventory.ini ~/.dotfiles/ansible/dotfiles.yml --tags "hooks,setup"
-# Common tags: links, nvim, tmux, skills, hooks, setup, agents, paperless, paperless-backup, packages, macos
+# Common tags: links, nvim, tmux, skills, hooks, setup, agents, paperless, paperless-backup, claude-proxy, packages, macos
 
 - name: Playbook to manage dotfiles
   hosts: localhost
@@ -117,6 +117,12 @@
       ansible.builtin.include_tasks: tasks/paperless_backup.yml
       tags:
         - paperless-backup
+        - never
+
+    - name: Include claude API capture proxy tasks
+      ansible.builtin.include_tasks: tasks/claude_proxy.yml
+      tags:
+        - claude-proxy
         - never
 
     - name: Include bioinformatics Homebrew packages
