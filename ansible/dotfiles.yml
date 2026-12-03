@@ -37,6 +37,7 @@
         - { path: "{{ config_dir }}/ripgrep" }
         - { path: "{{ config_dir }}/git" }
         - { path: "{{ config_dir }}/tmux" }
+        - { path: "{{ config_dir }}/rex" }
         - { path: "{{ config_dir }}/uv" }
         - { path: "{{ config_dir }}/homebrew" }
         - { path: "{{ ansible_facts['user_dir'] }}/cache" }

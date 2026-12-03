@@ -60,6 +60,7 @@
     - { src: "ghostty/config", dest: ".config/ghostty/config" }
     - { src: "tmux/tmux.conf", dest: ".config/tmux/tmux.conf" }
     - { src: "ripgrep/rc", dest: ".config/ripgrep/rc" }
+    - { src: "rex/init.lua", dest: ".config/rex/init.lua" }
     - {
         src: "python/scratch_python_project.sh",
         dest: ".bin/scratch_python_project",
