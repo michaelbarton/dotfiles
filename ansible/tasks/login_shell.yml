@@ -1,0 +1,18 @@
+---
+# Make Homebrew's fish the account's login shell so programs that start the
+# user's shell (Rex, which has no default-shell setting) get fish. Needs sudo,
+# so this is tagged `never`: run it explicitly with
+#   --tags login-shell --ask-become-pass
+# Rollback: chsh -s /bin/zsh
+- name: Allow Homebrew fish as a login shell
+  ansible.builtin.lineinfile:
+    path: /etc/shells
+    line: /opt/homebrew/bin/fish
+    state: present
+  become: true
+
+- name: Set fish as the login shell
+  ansible.builtin.user:
+    name: "{{ ansible_facts['user_id'] }}"
+    shell: /opt/homebrew/bin/fish
+  become: true

@@ -1,8 +1,8 @@
 # --- XDG Base Directory Specification ---
-set -x XDG_CONFIG_HOME $HOME/.config
-set -x XDG_DATA_HOME $HOME/.local/share
-set -x XDG_CACHE_HOME $HOME/.cache
-set -x XDG_STATE_HOME $HOME/.local/state
+set -gx XDG_CONFIG_HOME $HOME/.config
+set -gx XDG_DATA_HOME $HOME/.local/share
+set -gx XDG_CACHE_HOME $HOME/.cache
+set -gx XDG_STATE_HOME $HOME/.local/state
 
 # Homebrew's vendor_conf.d/mise-activate.fish (which runs before this file)
 # checks this exact variable and skips its own ~200ms `mise activate fish`
@@ -20,7 +20,7 @@ if test -z "$fish_key_bindings"; or not functions -q "$fish_key_bindings"
 end
 
 # Disable fish greeting
-set fish_greeting ""
+set -g fish_greeting
 
 if status is-interactive
     # --- Cursor terminal prompt safety ---
@@ -36,7 +36,7 @@ if status is-interactive
         function fish_right_prompt
         end
     else
-        if command -v starship &>/dev/null
+        if command -q starship
             starship init fish | source
         end
     end
@@ -47,7 +47,7 @@ if status is-interactive
     end
 
     # Initialize zoxide if installed
-    if command -v zoxide &>/dev/null
+    if command -q zoxide
         zoxide init fish | source
     end
 
@@ -56,14 +56,14 @@ if status is-interactive
     # activation before this file loads; __mise_env_eval existing means it
     # did, so skip re-activating (avoids paying the ~200ms mise subprocess
     # cost twice).
-    if command -v mise &>/dev/null
+    if command -q mise
         if not functions -q __mise_env_eval
             mise activate fish | source
         end
     end
 
     # Initialize atuin for enhanced shell history (if installed)
-    if command -v atuin &>/dev/null
+    if command -q atuin
         atuin init fish | source
     end
 else
@@ -91,20 +91,24 @@ if status is-interactive
     abbr -a -- wiki 'vim ~/Dropbox/wiki/zettel/index.md'
 end
 
-# Use coreutils alternatives
-alias ls='eza --classify --oneline --git'
-alias lls='eza --header --long --git'
-alias tree='eza --tree'
-alias vim='nvim'
-alias cat='bat'
-alias find='fd'
+# Interactive only: these shadow standard tools (find, cat, grep, ...), so they
+# must not leak into `fish -c` / `$SHELL -c` scripts when fish is the login shell.
+if status is-interactive
+    # Use coreutils alternatives
+    alias ls='eza --classify --oneline --git'
+    alias lls='eza --header --long --git'
+    alias tree='eza --tree'
+    alias vim='nvim'
+    alias cat='bat'
+    alias find='fd'
 
-# Quiet R and octave
-alias R='R --quiet --no-save --no-restore'
-alias octave='octave --quiet'
+    # Quiet R and octave
+    alias R='R --quiet --no-save --no-restore'
+    alias octave='octave --quiet'
 
-# Print grep results in color
-alias grep='grep --color=auto'
+    # Print grep results in color
+    alias grep='grep --color=auto'
+end
 
 ###################################################################
 #
@@ -135,47 +139,47 @@ fish_add_path --move --path --global $USER_BIN
 fish_add_path --move --path --global $LOCAL_BIN
 
 # FZF configuration with better preview
-if command -v fd &>/dev/null
-    set -x FZF_DEFAULT_COMMAND 'fd --type f --hidden --follow --exclude .git'
+if command -q fd
+    set -gx FZF_DEFAULT_COMMAND 'fd --type f --hidden --follow --exclude .git'
 else
-    set -x FZF_DEFAULT_COMMAND 'rg --files --hidden --glob !.git'
+    set -gx FZF_DEFAULT_COMMAND 'rg --files --hidden --glob !.git'
 end
 # --tmux opens fzf as a tmux popup (silently ignored outside tmux)
 # bat --paging=never prevents bat spawning a nested pager in fzf preview
-set -x FZF_DEFAULT_OPTS '--tmux center,80%,70% --layout=reverse --preview "bat --style=numbers --color=always --paging=never --line-range :500 {}" --preview-window=right:60%:wrap'
+set -gx FZF_DEFAULT_OPTS '--tmux center,80%,70% --layout=reverse --preview "bat --style=numbers --color=always --paging=never --line-range :500 {}" --preview-window=right:60%:wrap'
 
 # bat theme: auto-select dark/light based on terminal background
-set -x BAT_THEME_DARK "Catppuccin Frappe"
-set -x BAT_THEME_LIGHT "Catppuccin Latte"
+set -gx BAT_THEME_DARK "Catppuccin Frappe"
+set -gx BAT_THEME_LIGHT "Catppuccin Latte"
 
 # bat as man pager
-set -x MANPAGER "bat -plman"
+set -gx MANPAGER "bat -plman"
 
 # Suppress bat's pager and git's pager when inside a nvim terminal
 # ($NVIM is set automatically by neovim in any terminal it spawns)
 if set -q NVIM
-    set -x BAT_PAGER ""
-    set -x GIT_PAGER "delta --paging=never"
+    set -gx BAT_PAGER ""
+    set -gx GIT_PAGER "delta --paging=never"
 end
 
 # ripgrep config
-set -x RIPGREP_CONFIG_PATH "$HOME/.config/ripgrep/rc"
+set -gx RIPGREP_CONFIG_PATH "$HOME/.config/ripgrep/rc"
 
 # Editor settings
-set -x MANWIDTH 80
-set -x EDITOR nvim
-set -x VISUAL nvim
+set -gx MANWIDTH 80
+set -gx EDITOR nvim
+set -gx VISUAL nvim
 
 # Git settings
 # GIT_AUTHOR_*/GIT_COMMITTER_* are deliberately NOT exported here: they sit
 # above all gitconfig levels (including includeIf), so exporting them would
 # make per-repo/work identity overrides impossible. See git/gitconfig.
-set -x EMAIL "mail@michaelbarton.me.uk"
-set -x FULLNAME "Michael Barton"
+set -gx EMAIL "mail@michaelbarton.me.uk"
+set -gx FULLNAME "Michael Barton"
 
 # Pager settings
-set -x PAGER less
-set -x LESS '-R -M --shift 5'
+set -gx PAGER less
+set -gx LESS '-R -M --shift 5'
 
 # Java home (only set if java_home exists and returns a valid path)
 if test -x /usr/libexec/java_home
@@ -186,8 +190,8 @@ if test -x /usr/libexec/java_home
 end
 
 # Language settings
-set -x LC_ALL 'en_GB.UTF-8'
-set -x LANG 'en_GB.UTF-8'
+set -gx LC_ALL 'en_GB.UTF-8'
+set -gx LANG 'en_GB.UTF-8'
 
 ###################################################################
 #
@@ -195,15 +199,17 @@ set -x LANG 'en_GB.UTF-8'
 #
 ###################################################################
 
-# Only alias the most commonly used commands to reduce startup time.
+# Interactive only. Only alias the most commonly used commands to reduce startup time.
 # Check each g* binary individually (rather than gating on gcat alone) so a
 # partial coreutils install doesn't silently skip every alias below it.
 # Use hardcoded path for M1/M2 Macs (adjust if on Intel Mac)
-set brew_prefix /opt/homebrew
-for pair in cp:gcp date:gdate echo:gecho mv:gmv rm:grm sed:gsed sort:gsort tail:gtail
-    set -l parts (string split ":" $pair)
-    if test -x "$brew_prefix/bin/$parts[2]"
-        alias $parts[1]="$brew_prefix/bin/$parts[2]"
+if status is-interactive
+    set -l brew_prefix /opt/homebrew
+    for pair in cp:gcp date:gdate echo:gecho mv:gmv rm:grm sed:gsed sort:gsort tail:gtail
+        set -l parts (string split ":" $pair)
+        if test -x "$brew_prefix/bin/$parts[2]"
+            alias $parts[1]="$brew_prefix/bin/$parts[2]"
+        end
     end
 end
 
@@ -234,7 +240,7 @@ end
 if status is-interactive
     # Use ctrl+s to fzf search the current directory
     fzf_configure_bindings --directory=\cs
-    bind \cg wiki_file
+    bind ctrl-g wiki_file
 end
 
 # Search for all files *containing* text
@@ -259,7 +265,7 @@ end
 function y
     set tmp (mktemp -t "yazi-cwd.XXXXX")
     yazi $argv --cwd-file="$tmp"
-    if set cwd (command cat -- "$tmp"); and [ -n "$cwd" ]; and [ "$cwd" != "$PWD" ]
+    if set cwd (command cat -- "$tmp"); and test -n "$cwd"; and test "$cwd" != "$PWD"
         builtin cd -- "$cwd"
     end
     rm -f -- "$tmp"
