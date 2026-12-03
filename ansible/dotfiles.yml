@@ -8,7 +8,7 @@
 #
 # To run only specific tags:
 #   uv run ansible-playbook -i ~/.dotfiles/ansible/inventory.ini ~/.dotfiles/ansible/dotfiles.yml --tags "hooks,setup"
-# Common tags: links, nvim, tmux, skills, hooks, setup, agents, paperless, paperless-backup, claude-proxy, packages, macos
+# Common tags: links, nvim, tmux, skills, hooks, setup, agents, paperless, paperless-backup, claude-proxy, packages, macos, login-shell
 
 - name: Playbook to manage dotfiles
   hosts: localhost
@@ -71,6 +71,16 @@
       ansible.builtin.include_tasks: tasks/osx_defaults.yml
       tags:
         - macos
+        - never
+
+    - name: Include login shell tasks
+      ansible.builtin.include_tasks:
+        file: tasks/login_shell.yml
+        apply:
+          tags:
+            - login-shell
+      tags:
+        - login-shell
         - never
 
     - name: Include tmux setup tasks
