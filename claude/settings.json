@@ -3,9 +3,40 @@
     "type": "command",
     "command": "$HOME/.dotfiles/claude/statusline.sh"
   },
+  "env": {
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "core.fsmonitor",
+    "GIT_CONFIG_VALUE_0": "false",
+    "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"
+  },
   "sandbox": {
     "enabled": true,
     "allowUnsandboxedCommands": false,
+    "excludedCommands": [
+      "git push *",
+      "git fetch *",
+      "git pull *",
+      "gh *",
+      "ssh *",
+      "scp *",
+      "rsync *"
+    ],
+    "filesystem": {
+      "allowWrite": ["~/.cache", "~/.ansible", "~/.pytensor"]
+    },
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "api.github.com",
+        "lfs.github.com",
+        "*.githubusercontent.com",
+        "pypi.org",
+        "files.pythonhosted.org",
+        "*.d.codeartifact.us-east-1.amazonaws.com",
+        "www.nextflow.io",
+        "*.kariusdx.com"
+      ]
+    },
     "credentials": {
       "files": [{ "path": "~/.aws", "mode": "deny" }],
       "envVars": [
