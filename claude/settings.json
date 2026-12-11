@@ -32,7 +32,7 @@
         "*.githubusercontent.com",
         "pypi.org",
         "files.pythonhosted.org",
-        "karius-573640641260.d.codeartifact.us-east-1.amazonaws.com",
+        "*.d.codeartifact.us-east-1.amazonaws.com",
         "www.nextflow.io",
         "*.kariusdx.com"
       ]
