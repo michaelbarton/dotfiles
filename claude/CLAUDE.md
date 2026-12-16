@@ -22,9 +22,18 @@ These apply across projects unless a project's own CLAUDE.md says otherwise.
 
 ## Sandbox
 
-- Sandbox exclusions (`git push/fetch/pull`, `gh`, `ssh`, `scp`, `rsync`) only
-  match when the command *starts* with them. Run them as a standalone command,
-  not chained after `cd x &&` or inside `$(...)`; use `git -C <dir>` instead of
-  `cd`. A chained form runs sandboxed and fails on the network or SSH key.
-- If a cache or network denial still occurs, redirect the cache to `$TMPDIR`
-  (e.g. `UV_CACHE_DIR`) or report the blocked host/path rather than retrying.
+- Sandbox exclusions (`git push/fetch/pull/ls-remote`, `gh`, `ssh`, `scp`,
+  `rsync`) only match when the command *starts* with them. Run them as a
+  standalone command, bare or as `git -C <dir> push|fetch|pull|ls-remote ...`.
+  Don't chain them after `cd x &&`, `;` or a pipe, or put them inside `$(...)`:
+  a chained form runs sandboxed and fails on the network or SSH key.
+- `~/.cache` is writable. Don't redirect `UV_CACHE_DIR`/`XDG_CACHE_HOME` to
+  `$TMPDIR` unless a cache write actually fails; it throws away the warm cache.
+- Edit files under `~/.claude/` (plans, memory, job scratch dirs) with the
+  Write/Edit tools, not shell commands (`cp`, `sed -i`, python): Bash can't
+  write there.
+- Use `$TMPDIR` files instead of `<(...)` process substitution (`/dev/fd/N` is
+  denied).
+- Don't run `git worktree add` from Bash: `.git/worktrees` is read-only in the
+  sandbox. Use Claude Code's built-in worktree tool (`EnterWorktree`).
+- If a denial still occurs, report the blocked host/path rather than retrying.
