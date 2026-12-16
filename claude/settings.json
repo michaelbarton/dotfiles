@@ -14,16 +14,12 @@
   },
   "sandbox": {
     "enabled": true,
-    "allowUnsandboxedCommands": false,
+    "allowUnsandboxedCommands": true,
     "excludedCommands": [
       "git push *",
       "git fetch *",
       "git pull *",
       "git ls-remote *",
-      "git -C * push *",
-      "git -C * fetch *",
-      "git -C * pull *",
-      "git -C * ls-remote *",
       "gh *",
       "ssh *",
       "scp *",
