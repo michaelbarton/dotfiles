@@ -23,10 +23,14 @@ These apply across projects unless a project's own CLAUDE.md says otherwise.
 ## Sandbox
 
 - Sandbox exclusions (`git push/fetch/pull/ls-remote`, `gh`, `ssh`, `scp`,
-  `rsync`) only match when the command *starts* with them. Run them as a
-  standalone command, bare or as `git -C <dir> push|fetch|pull|ls-remote ...`.
-  Don't chain them after `cd x &&`, `;` or a pipe, or put them inside `$(...)`:
-  a chained form runs sandboxed and fails on the network or SSH key.
+  `rsync`) match only the whole command or its *start* followed by ` *`; a `*`
+  in the middle of a pattern never matches. So `git -C <dir> push`,
+  `cd x && git push`, pipes and `$(...)` all run sandboxed and fail on the SSH
+  key. Prefer the bare form (`git push ...` from the cwd).
+- If a command that needs SSH or the network fails in the sandbox (for example
+  `Permission denied (publickey)`), retry it once with
+  `dangerouslyDisableSandbox: true`. That goes through the normal approval step;
+  don't ask the user to paste or run it for you.
 - `~/.cache` is writable. Don't redirect `UV_CACHE_DIR`/`XDG_CACHE_HOME` to
   `$TMPDIR` unless a cache write actually fails; it throws away the warm cache.
 - Edit files under `~/.claude/` (plans, memory, job scratch dirs) with the
@@ -36,4 +40,5 @@ These apply across projects unless a project's own CLAUDE.md says otherwise.
   denied).
 - Don't run `git worktree add` from Bash: `.git/worktrees` is read-only in the
   sandbox. Use Claude Code's built-in worktree tool (`EnterWorktree`).
-- If a denial still occurs, report the blocked host/path rather than retrying.
+- If the unsandboxed retry is also denied, report what was blocked rather than
+  trying another route.
