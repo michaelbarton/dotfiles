@@ -22,11 +22,11 @@ These apply across projects unless a project's own CLAUDE.md says otherwise.
 
 ## Sandbox
 
-- Sandbox exclusions (`git push/fetch/pull`, `gh`, `ssh`, `scp`, `rsync`) only
-  match when the command *starts* with them. Run them as a standalone command,
-  bare or as `git -C <dir> push|fetch|pull ...`. Don't chain them after
-  `cd x &&`, `;` or a pipe, or put them inside `$(...)`: a chained form runs
-  sandboxed and fails on the network or SSH key.
+- Sandbox exclusions (`git push/fetch/pull/ls-remote`, `gh`, `ssh`, `scp`,
+  `rsync`) only match when the command *starts* with them. Run them as a
+  standalone command, bare or as `git -C <dir> push|fetch|pull|ls-remote ...`.
+  Don't chain them after `cd x &&`, `;` or a pipe, or put them inside `$(...)`:
+  a chained form runs sandboxed and fails on the network or SSH key.
 - `~/.cache` is writable. Don't redirect `UV_CACHE_DIR`/`XDG_CACHE_HOME` to
   `$TMPDIR` unless a cache write actually fails; it throws away the warm cache.
 - Edit files under `~/.claude/` (plans, memory, job scratch dirs) with the
